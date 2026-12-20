@@ -8,7 +8,13 @@ Il gioco europeo contiene già l'italiano. Questa patch conserva i testi origina
 
 ## Download
 
-Patch v1.0.0 e checksum sono nella pagina [Releases](https://github.com/Bruc3Dev573/metroid-fusion-vanilla-plus/releases). L'archivio `source.zip`, disponibile nella stessa pagina, contiene i file necessari per ricostruirla.
+Patch v1.0.1 e checksum sono nella pagina [Releases](https://github.com/Bruc3Dev573/metroid-fusion-vanilla-plus/releases). L'archivio `source.zip`, disponibile nella stessa pagina, contiene i file necessari per ricostruirla.
+
+### Novità della 1.0.1
+
+La v1.0.0 può bloccare il gioco sul core GBA del MiSTer e sugli emulatori basati su VBA-M, in alcuni cambi stanza dopo l'uscita da una stanza di salvataggio. Il codice delle porte rapide scriveva una somma con la codifica Thumb 0x4420 (`add r0, r4` nella forma per registri alti, con due registri bassi), il cui esito sulla CPU ARMv4T del GBA è imprevedibile. mGBA, BizHawk e SkyEmu la eseguono come una somma normale; VBA-M la tratta come istruzione non definita, e il decoder della CPU del core GBA per MiSTer non ha un caso per quella codifica. L'istruzione viene eseguita solo quando una porta scorre in verticale in un verso, per questo molte porte funzionano.
+
+La v1.0.1 cambia quei 2 byte all'offset ROM 0x6EBBC in 0x1900 (`adds r0, r0, r4`), la codifica standard della stessa somma. I flag che imposta non vengono usati, perché l'istruzione successiva è un salto incondizionato. Non cambia nient'altro. Se usi la v1.0.0, applica la v1.0.1 alla ROM pulita: la patch non va applicata a una ROM già modificata.
 
 ## Contenuto della patch
 
@@ -37,7 +43,7 @@ Non applicare la patch alle versioni USA o giapponese, né a una ROM già modifi
 ## Installazione
 
 1. Verifica che la ROM corrisponda agli hash indicati sopra e conserva una copia dell'originale.
-2. Applica [`metroid-fusion-vanilla-plus-eu-v1.0.0.ips`](patches/metroid-fusion-vanilla-plus-eu-v1.0.0.ips) con [Lunar IPS](https://fusoya.eludevisibility.org/lips/) o un altro programma compatibile. Salva il risultato in un nuovo file.
+2. Applica [`metroid-fusion-vanilla-plus-eu-v1.0.1.ips`](patches/metroid-fusion-vanilla-plus-eu-v1.0.1.ips) con [Lunar IPS](https://fusoya.eludevisibility.org/lips/) o un altro programma compatibile. Salva il risultato in un nuovo file.
 3. Confronta lo SHA-256 della ROM ottenuta con quello riportato sotto.
 4. Avvia il gioco e scegli Italiano nel menu della lingua.
 
@@ -45,8 +51,8 @@ Il formato IPS non controlla la ROM di partenza. La ROM risultante resta di 8 Mi
 
 | File | SHA-256 |
 |---|---|
-| Patch IPS | `03f15ebaf6939ad58c4c977113866d29b0a751a400685f1c0064d8365dc0f728` |
-| ROM modificata | `fd211f006f81ef2ce3ea09de94831a4a1b33b2e87702618fa6c18b1eedf11312` |
+| Patch IPS | `cc7f32f2303a961daf11b69837bb451b68a6d6046aee3a571e3f4e586be20efd` |
+| ROM modificata | `1b36e12025cfe2845783d0758daf660faab9bdb2289dad80f1817629b128f438` |
 
 Gli hash sono riportati anche in [`release.json`](release.json) e nel file `.sha256` accanto all'IPS.
 
@@ -56,7 +62,9 @@ La ricostruzione della patch e la sua applicazione alla ROM pulita producono lo 
 
 In BizHawk sono stati provati l'introduzione completa, il salto con Start in due momenti diversi, due passaggi attraverso le porte e un percorso in ascensore. Nei casi confrontati, il salvataggio dopo l'introduzione era identico a quello del gioco originale. Il terminale Habitation è stato osservato in uno scenario predisposto per la verifica, senza riprodurre scomparse durante il ciclo inattivo.
 
-I test sono mirati, non coprono una partita intera. Non sono state eseguite prove su GBA fisico o MiSTer.
+Sul core GBA del MiSTer la v1.0.0 si bloccava in un cambio stanza dopo una stanza di salvataggio. Con la v1.0.1, nello stesso punto, il cambio stanza è stato superato. La ricostruzione della v1.0.1 produce una ROM che differisce dalla v1.0.0 solo agli offset 0x6EBBC e 0x6EBBD.
+
+I test sono mirati, non coprono una partita intera. Non sono state eseguite prove su GBA fisico.
 
 Per segnalare problemi, usa le [Issues](https://github.com/Bruc3Dev573/metroid-fusion-vanilla-plus/issues) indicando hash della ROM, emulatore o core e punto del gioco. Non allegare ROM o salvataggi personali.
 

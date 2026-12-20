@@ -8,7 +8,13 @@ The European game already includes Italian. This patch preserves the original te
 
 ## Download
 
-The v1.0.0 patch and checksum are on the [Releases](https://github.com/Bruc3Dev573/metroid-fusion-vanilla-plus/releases) page. The separate `source.zip` archive on that page contains the files needed to rebuild it.
+The v1.0.1 patch and checksum are on the [Releases](https://github.com/Bruc3Dev573/metroid-fusion-vanilla-plus/releases) page. The separate `source.zip` archive on that page contains the files needed to rebuild it.
+
+### What's new in 1.0.1
+
+v1.0.0 can freeze the game on the MiSTer GBA core and on VBA-M-based emulators, in some room transitions after leaving a save room. The faster door code wrote one addition with the Thumb encoding 0x4420 (`add r0, r4` in the high-register form, with two low registers), whose result is unpredictable on the GBA's ARMv4T CPU. mGBA, BizHawk and SkyEmu run it as a normal addition; VBA-M treats it as an undefined instruction, and the CPU decoder of the MiSTer GBA core has no case for that encoding. It only runs when a door scrolls vertically in one direction, so many doors work.
+
+v1.0.1 changes those 2 bytes at ROM offset 0x6EBBC to 0x1900 (`adds r0, r0, r4`), the standard encoding of the same addition. The flags it sets are not used, as the next instruction is an unconditional branch. Nothing else changes. If you use v1.0.0, apply v1.0.1 to a clean ROM: the patch is not meant for an already patched ROM.
 
 ## Included changes
 
@@ -37,7 +43,7 @@ Do not apply the patch to the USA or Japanese releases, or to an already modifie
 ## Installation
 
 1. Check the ROM against the hashes above and keep a backup of the original.
-2. Apply [`metroid-fusion-vanilla-plus-eu-v1.0.0.ips`](patches/metroid-fusion-vanilla-plus-eu-v1.0.0.ips) with [Lunar IPS](https://fusoya.eludevisibility.org/lips/) or another IPS patcher. Save the result to a new file.
+2. Apply [`metroid-fusion-vanilla-plus-eu-v1.0.1.ips`](patches/metroid-fusion-vanilla-plus-eu-v1.0.1.ips) with [Lunar IPS](https://fusoya.eludevisibility.org/lips/) or another IPS patcher. Save the result to a new file.
 3. Compare the patched ROM's SHA-256 with the value below.
 4. Start the game and select your language.
 
@@ -45,8 +51,8 @@ The IPS format does not check the base ROM for you. The patched ROM remains 8 Mi
 
 | File | SHA-256 |
 |---|---|
-| IPS patch | `03f15ebaf6939ad58c4c977113866d29b0a751a400685f1c0064d8365dc0f728` |
-| Patched ROM | `fd211f006f81ef2ce3ea09de94831a4a1b33b2e87702618fa6c18b1eedf11312` |
+| IPS patch | `cc7f32f2303a961daf11b69837bb451b68a6d6046aee3a571e3f4e586be20efd` |
+| Patched ROM | `1b36e12025cfe2845783d0758daf660faab9bdb2289dad80f1817629b128f438` |
 
 Hashes are also listed in [`release.json`](release.json) and the `.sha256` file alongside the IPS.
 
@@ -56,7 +62,9 @@ Rebuilding the patch and applying it to the clean ROM produce the same result. C
 
 BizHawk checks covered the full introduction, Start skips at two different points, two door crossings and an elevator route. In the compared cases, the save after the introduction was identical to the unmodified game's save. The Habitation terminal was observed in a prepared test scene, with no disappearance during its inactive animation cycle.
 
-These are targeted checks, not a full playthrough. The patch has not been tested on a physical GBA or MiSTer.
+On the MiSTer GBA core, v1.0.0 froze in a room transition after a save room. With v1.0.1 the same transition was passed at the same point. Rebuilding v1.0.1 gives a ROM that differs from v1.0.0 only at offsets 0x6EBBC and 0x6EBBD.
+
+These are targeted checks, not a full playthrough. The patch has not been tested on a physical GBA.
 
 Report problems through [Issues](https://github.com/Bruc3Dev573/metroid-fusion-vanilla-plus/issues), including the ROM hash, emulator or core, and location in the game. Do not attach ROMs or personal saves.
 
